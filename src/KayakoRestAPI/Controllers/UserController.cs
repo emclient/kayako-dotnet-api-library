@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Net;
 using KayakoRestApi.Core.Users;
 using KayakoRestApi.Net;
@@ -342,7 +343,8 @@ namespace KayakoRestApi.Controllers
             const string apiMethod = "/Base/UserSearch";
 
             var parameters = new RequestBodyBuilder();
-            parameters.AppendRequestData("query", query);
+            // The form decoder treats an unescaped plus as a space.
+            parameters.AppendRequestData("query", WebUtility.UrlEncode(query));
 
             var users = this.Connector.ExecutePost<UserCollection>(apiMethod, parameters.ToString());
 
@@ -373,7 +375,7 @@ namespace KayakoRestApi.Controllers
 
             if (user.EmailAddresses != null && user.EmailAddresses.Length > 0)
             {
-                parameters.AppendRequestDataArray("email[]", user.EmailAddresses);
+                parameters.AppendRequestDataArray("email[]", user.EmailAddresses.Select(WebUtility.UrlEncode));
             }
 
             if (user.OrganizationId != null && user.OrganizationId.HasValue && user.OrganizationId.Value > 0)
